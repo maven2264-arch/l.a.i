@@ -249,13 +249,8 @@
     <div class="overlay-card">
       <div class="pulse"></div>
       <h2>LAI Runtime Entry</h2>
-      <p id="loading-status" class="muted">Loading screen first. Waiting for the runtime to become ready.</p>
+      <p id="loading-status" class="muted">Please wait while the runtime starts. The dashboard will connect as soon as the service is ready.</p>
       <div class="overlay-grid">
-        <div class="command-box" id="loading-commands">Open_LAI.cmd
-Open_BAI.cmd
-py -3 -m LAI.main --profile lai --always-on
-py -3 -m LAI.main --profile bai --always-on</div>
-        <p class="muted">Start LAI with one click by using the launcher script. The browser UI connects automatically as soon as the runtime becomes ready.</p>
         <div class="boot-status" id="boot-status">Initializing LAI boot sequence...</div>
         <ul class="boot-steps" id="boot-steps">
           <li class="boot-step active" data-step="runtime">Starting local runtime</li>
@@ -311,8 +306,7 @@ py -3 -m LAI.main --profile bai --always-on</div>
 
     <section class="panel offline-status" id="offline-panel" style="display: none;">
       <h2>Runtime Offline</h2>
-      <p class="muted">Start the runtime to restore the board and live state data.</p>
-      <div class="command-box" id="offline-commands">Open_LAI.cmd<br>py -3 -m LAI.main --profile lai --always-on<br>py -3 -m LAI.main --profile bai --always-on</div>
+      <p class="muted">The runtime is not connected. Use the local launcher or refresh to retry. The board will display live data once the runtime becomes available.</p>
       <div class="controls">
         <button id="retry-offline">Retry Connection</button>
         <span class="muted">Next check in <strong id="retry-countdown">10</strong> seconds.</span>
@@ -390,7 +384,7 @@ py -3 -m LAI.main --profile bai --always-on</div>
 
       <section class="stack">
         <article class="panel">
-          <h2>Startup Commands</h2>
+          <h2>Startup Status</h2>
           <div class="command-box" id="startup-commands">Waiting for runtime data...</div>
         </article>
 
