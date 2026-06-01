@@ -1,0 +1,11 @@
+{
+  "phase": 13,
+  "phase_name": "Browser Workflow Layer",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/browser_workflow.py",
+  "guarantees": [
+    "LAI can build search and navigation browser workflows for Chrome and Edge.",
+    "Browser workflows include app availability, launch arguments, URLs, and ordered steps.",
+    "Later browser and UI automation phases can consume the workflow plans directly."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "phase": 21,
+  "phase_name": "Operations Dashboard Layer",
+  "agent_name": "LAI",
+  "entrypoint": "index.html",
+  "guarantees": [
+    "The browser entry page acts as a LAI operations board instead of a static splash page.",
+    "The page embeds the live runtime dashboard for quick monitoring.",
+    "The page exposes direct runtime links and progress visibility for multi-phase development."
+  ]
+}

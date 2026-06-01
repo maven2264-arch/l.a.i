@@ -1,0 +1,785 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAI Operations Board</title>
+  <style>
+    :root {
+      --bg: #ece8de;
+      --paper: #fffdf7;
+      --ink: #1f2a34;
+      --muted: #6a7582;
+      --line: #d9cfbc;
+      --accent: #155e63;
+      --accent-2: #b86b2b;
+      --surface: rgba(255, 255, 255, 0.88);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 243, 210, 0.95), transparent 25%),
+        linear-gradient(180deg, #f5f1e7 0%, #ece8de 100%);
+      font-family: "Inter", "Segoe UI", sans-serif;
+    }
+    main { max-width: 1480px; margin: 0 auto; padding: 20px 20px 32px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(217, 207, 188, 0.95);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 38px rgba(40, 44, 30, 0.08);
+    }
+    .hero { margin-bottom: 18px; }
+    .offline-status {
+      background: linear-gradient(135deg, #fff9ed 0%, #fef5e7 100%);
+      border-color: rgba(184, 107, 43, 0.2);
+      margin-bottom: 18px;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    .layout { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 18px; }
+    .stack { display: grid; gap: 18px; }
+    .row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .metric {
+      background: #fff;
+      border: 1px solid rgba(217, 207, 188, 0.9);
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 84px;
+      display: grid;
+      gap: 8px;
+    }
+    .metric .label { color: var(--muted); font-size: 0.82rem; letter-spacing: 0.02em; }
+    .metric .value { font: 700 1.18rem "Inter", "Segoe UI", sans-serif; margin-top: 2px; }
+    .controls, .chat-controls, .studio-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    label { font-size: 0.95rem; }
+    select, textarea, button, input {
+      border: 1px solid rgba(217, 207, 188, 0.95);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font: 600 0.95rem "Inter", "Segoe UI", sans-serif;
+    }
+    textarea { width: 100%; min-height: 120px; resize: vertical; font-weight: 400; font-family: "Inter", "Segoe UI", sans-serif; line-height: 1.5; }
+    button { border: none; border-radius: 14px; background: var(--accent); color: #fff; padding: 12px 18px; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease; }
+    button:hover { transform: translateY(-1px); background: #143f4f; }
+    button.secondary { background: #fff; color: var(--accent); border: 1px solid rgba(21, 86, 99, 0.16); }
+    h1, h2, h3 { margin: 0 0 12px; }
+    h1 { font-size: 2.1rem; letter-spacing: -0.03em; }
+    .muted { color: var(--muted); }
+    .chat-box, .timeline, .json { max-height: 320px; overflow: auto; border: 1px solid rgba(217, 207, 188, 0.9); border-radius: 16px; background: #fff; padding: 14px; }
+    .chat-box { min-height: 180px; display: flex; flex-direction: column; gap: 12px; }
+    .chat-placeholder { color: var(--muted); }
+    .json { white-space: pre-wrap; font-family: Consolas, "Courier New", monospace; font-size: 0.84rem; }
+    .timeline-item { border-bottom: 1px dashed rgba(217, 207, 188, 0.9); padding: 10px 0; font: 600 0.86rem "Inter", "Segoe UI", sans-serif; }
+    .timeline-item:last-child { border-bottom: none; }
+    .meter { display: grid; grid-template-columns: 1fr 120px; gap: 10px; align-items: center; margin: 10px 0; font: 600 0.86rem "Inter", "Segoe UI", sans-serif; }
+    .bar { height: 12px; border-radius: 999px; overflow: hidden; border: 1px solid rgba(217, 207, 188, 0.9); background: #f4efe4; }
+    .bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%); }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 28, 40, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 999;
+    }
+    .overlay-card {
+      width: min(680px, 100%);
+      background: rgba(255,255,255,0.98);
+      border: 1px solid rgba(217,207,188,0.95);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 30px 70px rgba(34,40,54,0.14);
+    }
+    .overlay-grid { display: grid; gap: 16px; }
+    .overlay-card .pulse {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f5de8a, #ffb757);
+      box-shadow: 0 0 24px rgba(255, 164, 30, 0.5);
+      animation: pulseGlow 1.4s ease-in-out infinite;
+    }
+    .command-box {
+      width: 100%;
+      min-height: 96px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(217, 207, 188, 0.95);
+      font: 0.9rem Consolas, "Courier New", monospace;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .boot-steps {
+      display: grid;
+      gap: 10px;
+      padding: 0;
+      margin: 14px 0 0;
+      list-style: none;
+    }
+    .boot-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px dashed rgba(21, 86, 99, 0.12);
+      color: var(--ink);
+      font: 0.94rem "Inter", "Segoe UI", sans-serif;
+    }
+    .boot-step.active {
+      background: rgba(21, 86, 99, 0.08);
+      border-color: rgba(21, 86, 99, 0.22);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .boot-step::before {
+      content: "⦿";
+      display: inline-block;
+      width: 18px;
+      text-align: center;
+      color: rgba(21, 86, 99, 0.75);
+    }
+    .boot-step.active::before {
+      color: var(--accent);
+    }
+    .boot-status {
+      margin-top: 10px;
+      font: 0.96rem "Inter", "Segoe UI", sans-serif;
+      color: var(--ink);
+    }
+    .meter-wrap {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .studio-grid { display: grid; gap: 16px; align-items: start; }
+    .studio-grid canvas { width: 100%; height: auto; min-height: 420px; border-radius: 18px; background: #f8f7f4; border: 1px solid rgba(217, 207, 188, 0.95); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #eef5f4; border: 1px solid rgba(21, 86, 99, 0.12); font: 700 0.78rem "Inter", "Segoe UI", sans-serif; color: var(--accent); }
+    .chat-bubble { padding: 16px; border-radius: 18px; background: #f8f4ed; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5); max-width: 100%; }
+    .chat-bubble.user { background: #f3f6ff; align-self: flex-end; }
+    .chat-bubble.assistant { background: #eef7f5; align-self: flex-start; }
+    .chat-bubble.system { background: #fff4da; align-self: center; }
+    .chat-bubble strong { display: block; margin-bottom: 8px; color: var(--accent-2); font-size: 0.92rem; }
+    .chat-bubble p { margin: 0; line-height: 1.55; color: var(--ink); }
+    .status-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 110px; height: 34px; border-radius: 999px; padding: 0 12px; font: 700 0.85rem "Inter", "Segoe UI", sans-serif; color: #fff; letter-spacing: 0.01em; transition: background 0.25s ease, transform 0.25s ease; }
+    .status-pill.ready { background: #1f7a45; }
+    .status-pill.waiting { background: #a06318; }
+    .startup-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 140px; height: 34px; border-radius: 999px; padding: 0 14px; font: 700 0.85rem "Inter", "Segoe UI", sans-serif; color: #1f2a34; letter-spacing: 0.01em; background: rgba(21, 86, 99, 0.08); border: 1px solid rgba(21, 86, 99, 0.12); position: relative; overflow: hidden; transition: background 0.25s ease, transform 0.25s ease; }
+    .startup-badge.active { background: linear-gradient(135deg, #d9f8f6 0%, #c4f0e9 100%); border-color: rgba(63, 153, 135, 0.22); color: #0f4d44; }
+    .startup-badge.waiting { background: linear-gradient(135deg, #fff4db 0%, #ffe6c0 100%); border-color: rgba(184, 107, 43, 0.22); color: #7b4f11; }
+    .secondary { background: transparent; color: var(--accent-2); border-color: rgba(21, 86, 99, 0.14); }
+    .secondary:hover { background: rgba(21, 86, 99, 0.06); }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+    .chat-box::-webkit-scrollbar, .timeline::-webkit-scrollbar, .json::-webkit-scrollbar { width: 8px; }
+    .chat-box::-webkit-scrollbar-thumb, .timeline::-webkit-scrollbar-thumb, .json::-webkit-scrollbar-thumb { background: rgba(21, 86, 99, 0.18); border-radius: 999px; }
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+      .split { grid-template-columns: 1fr; }
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="loading-overlay">
+    <div class="overlay-card">
+      <div class="pulse"></div>
+      <h2>LAI Runtime Entry</h2>
+      <p id="loading-status" class="muted">Loading screen first. Waiting for the runtime to become ready.</p>
+      <div class="overlay-grid">
+        <div class="command-box" id="loading-commands">Open_LAI.cmd
+Open_BAI.cmd
+py -3 -m LAI.main --profile lai --always-on
+py -3 -m LAI.main --profile bai --always-on</div>
+        <p class="muted">Start LAI with one click by using the launcher script. The browser UI connects automatically as soon as the runtime becomes ready.</p>
+        <div class="boot-status" id="boot-status">Initializing LAI boot sequence...</div>
+        <ul class="boot-steps" id="boot-steps">
+          <li class="boot-step active" data-step="runtime">Starting local runtime</li>
+          <li class="boot-step" data-step="state">Checking readiness</li>
+          <li class="boot-step" data-step="ui">Opening operations board</li>
+          <li class="boot-step" data-step="connected">Connecting session</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="panel hero">
+      <h1>LAI Operations Board</h1>
+      <div id="lai-live-dashboard">Completed 20 / 25</div>
+      <p class="muted">A cleaner runtime board for status, chat, and environment view.</p>
+      <div class="controls">
+        <label for="profile"><strong>Mind:</strong></label>
+        <select id="profile">
+          <option value="lai">LAI</option>
+          <option value="bai">BAI</option>
+        </select>
+        <button id="refresh">Refresh</button>
+        <button id="retry-connection" class="secondary">Retry Runtime</button>
+        <button class="secondary" id="open-dashboard">Open Dashboard</button>
+        <span id="startup-badge" class="startup-badge waiting">Launch standby</span>
+        <span id="status-pill" class="status-pill waiting">Starting...</span>
+        <span id="status" class="muted">Booting...</span>
+      </div>
+    </section>
+
+    <section class="panel offline-status" id="offline-panel" style="display: none;">
+      <h2>Runtime Offline</h2>
+      <p class="muted">Start the runtime to restore the board and live state data.</p>
+      <div class="command-box" id="offline-commands">Open_LAI.cmd<br>py -3 -m LAI.main --profile lai --always-on<br>py -3 -m LAI.main --profile bai --always-on</div>
+      <div class="controls">
+        <button id="retry-offline">Retry Connection</button>
+        <span class="muted">Next check in <strong id="retry-countdown">10</strong> seconds.</span>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="stack">
+        <article class="panel">
+          <h2>Readiness</h2>
+          <div class="row">
+            <div class="metric"><div class="label">Runtime</div><div class="value" id="m-runtime">--</div></div>
+            <div class="metric"><div class="label">Profile</div><div class="value" id="m-profile">--</div></div>
+            <div class="metric"><div class="label">Short Memory</div><div class="value" id="m-short-memory">--</div></div>
+            <div class="metric"><div class="label">Long Memory</div><div class="value" id="m-long-memory">--</div></div>
+            <div class="metric"><div class="label">Uptime</div><div class="value" id="m-uptime">--</div></div>
+            <div class="metric"><div class="label">Last Activity</div><div class="value" id="m-last-activity">--</div></div>
+          </div>
+        </article>
+        <article class="panel">
+          <h2>Runtime Health</h2>
+          <div class="row">
+            <div class="metric"><div class="label">State</div><div class="value" id="m-runtime-health-state">--</div></div>
+            <div class="metric"><div class="label">Health</div><div class="value" id="m-runtime-health-score">--</div></div>
+            <div class="metric"><div class="label">CPU Load</div><div class="value" id="m-cpu-load">--</div></div>
+            <div class="metric"><div class="label">Memory</div><div class="value" id="m-memory-usage">--</div></div>
+          </div>
+          <div class="meter-wrap" id="runtime-health-meter">No runtime health data.</div>
+        </article>
+        <article class="panel">
+          <h2>Core Metrics</h2>
+          <div class="row">
+            <div class="metric"><div class="label">IQ Proxy</div><div class="value" id="m-iq">--</div></div>
+            <div class="metric"><div class="label">Confidence</div><div class="value" id="m-confidence">--</div></div>
+            <div class="metric"><div class="label">Curiosity</div><div class="value" id="m-curiosity">--</div></div>
+            <div class="metric"><div class="label">Planning</div><div class="value" id="m-planning">--</div></div>
+            <div class="metric"><div class="label">Knowledge Thirst</div><div class="value" id="m-knowledge-thirst">--</div></div>
+            <div class="metric"><div class="label">Learning Efficiency</div><div class="value" id="m-learning-efficiency">--</div></div>
+            <div class="metric"><div class="label">Learning Velocity</div><div class="value" id="m-learning-velocity">--</div></div>
+          </div>
+        </article>
+        <article class="panel">
+          <h2>Comparison Estimate</h2>
+          <div class="row">
+            <div class="metric"><div class="label">Human-Like</div><div class="value" id="m-human-like">--</div></div>
+            <div class="metric"><div class="label">Super-AI</div><div class="value" id="m-super-ai">--</div></div>
+          </div>
+          <div class="meter-wrap" id="comparison-meters"></div>
+        </article>
+        <article class="panel">
+          <h2>Emotion Meters</h2>
+          <div class="meter-wrap" id="emotion-meters"></div>
+        </article>
+        <article class="panel">
+          <h2>Trait Meters</h2>
+          <div class="meter-wrap" id="trait-meters"></div>
+        </article>
+        <article class="panel">
+          <h2>Coding Mastery</h2>
+          <div class="row">
+            <div class="metric"><div class="label">Overall</div><div class="value" id="m-coding-overall">--</div></div>
+            <div class="metric"><div class="label">Top Languages</div><div class="value" id="m-coding-top">--</div></div>
+          </div>
+          <div class="meter-wrap" id="coding-meters"></div>
+        </article>
+        <article class="panel">
+          <h2>Need Meters</h2>
+          <div class="meter-wrap" id="need-meters"></div>
+        </article>
+        <article class="panel">
+          <h2>Access Timeline</h2>
+          <div class="timeline" id="access-log">No activity yet.</div>
+        </article>
+      </aside>
+
+      <section class="stack">
+        <article class="panel">
+          <h2>Startup Commands</h2>
+          <div class="command-box" id="startup-commands">Waiting for runtime data...</div>
+        </article>
+
+        <article class="panel">
+          <h2>Chat With The Active Mind</h2>
+          <textarea id="chat-input" placeholder="Talk normally, or use commands like: homework: algebra, open app: notepad, open url: wikipedia.org"></textarea>
+          <div class="chat-controls">
+            <button id="send-chat">Send</button>
+            <label><input type="checkbox" id="use-internet" checked> Internet</label>
+          </div>
+          <div class="chat-box chat-history" id="chat-output">
+            <div class="chat-placeholder">Send a message to start the conversation.</div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Scene Studio</h2>
+          <div class="studio-controls">
+            <label for="scene-select"><strong>Scene:</strong></label>
+            <select id="scene-select">
+              <option value="city">City</option>
+              <option value="self">LAI Himself</option>
+            </select>
+          </div>
+          <div class="split">
+            <p class="muted" id="studio-description">Observer mode. Pan with drag, zoom with wheel, and inspect the board without extra complexity.</p>
+            <div><span class="badge" id="viewer-zone">Zone: --</span></div>
+          </div>
+          <div class="studio-grid">
+            <canvas id="city-viewer" width="900" height="420"></canvas>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>What This Mind Sees</h2>
+          <div class="json" id="seen-view">No perception yet.</div>
+        </article>
+        <article class="panel">
+          <h2>Memory Recognition</h2>
+          <div class="json" id="memory-recognition">No memory recognition yet.</div>
+        </article>
+        <article class="panel">
+          <h2>Full Perceived Environment</h2>
+          <div class="json" id="environment-json">No environment yet.</div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <script type="module">
+    const stateBase = "http://127.0.0.1:8765/state";
+    const chatUrl = "http://127.0.0.1:8765/chat";
+    const dashboardUrl = "http://127.0.0.1:8765/dashboard";
+    const viewer = { panX: 0, panY: 0, zoom: 1, drag: false, lastX: 0, lastY: 0 };
+    let currentSnapshot = null;
+    const chatHistory = [];
+    let refreshTimer = null;
+    let countdownTimer = null;
+    let retryCountdown = 10;
+    let isConnected = false;
+
+    function pct(v) {
+      const n = Number(v);
+      if (Number.isNaN(n)) return "--";
+      return Math.round(n * 100) + "%";
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>\"]/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;'
+      })[char]);
+    }
+
+    function renderChatHistory() {
+      const host = document.getElementById("chat-output");
+      if (!host) return;
+      if (!chatHistory.length) {
+        host.innerHTML = '<div class="chat-placeholder">Send a message to start the conversation.</div>';
+        return;
+      }
+      host.innerHTML = chatHistory.map((entry) => {
+        const role = entry.role === "assistant" ? "assistant" : entry.role === "user" ? "user" : "system";
+        const label = entry.role === "assistant" ? "LAI" : entry.role === "user" ? "You" : "Status";
+        return `<div class="chat-bubble ${role}"><strong>${label}</strong><p>${escapeHtml(entry.text)}</p></div>`;
+      }).join("");
+      host.scrollTop = host.scrollHeight;
+    }
+
+    function addChatMessage(role, text) {
+      chatHistory.push({ role, text });
+      renderChatHistory();
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function setBootStatus(text) {
+      const el = document.getElementById("boot-status");
+      if (el) el.textContent = text;
+    }
+
+    function setBootStep(stepKey) {
+      const steps = document.querySelectorAll(".boot-step");
+      steps.forEach((step) => {
+        if (step.dataset.step === stepKey) {
+          step.classList.add("active");
+        } else {
+          step.classList.remove("active");
+        }
+      });
+    }
+
+    function updateStatusIndicator(isReady) {
+      const pill = document.getElementById("status-pill");
+      const badge = document.getElementById("startup-badge");
+      if (pill) {
+        pill.textContent = isReady ? "Runtime ready" : "Waiting for runtime";
+        pill.className = "status-pill " + (isReady ? "ready" : "waiting");
+      }
+      if (badge) {
+        badge.textContent = isReady ? "AI pulse live" : "Launch standby";
+        badge.className = "startup-badge " + (isReady ? "active" : "waiting");
+      }
+    }
+
+    function renderMeters(targetId, dataObj) {
+      const host = document.getElementById(targetId);
+      if (!host) return;
+      host.innerHTML = "";
+      const entries = Object.entries(dataObj || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
+      if (!entries.length) {
+        host.textContent = "No data yet.";
+        return;
+      }
+      entries.forEach(([name, val]) => {
+        const p = Math.max(0, Math.min(100, Math.round(Number(val) * 100)));
+        const row = document.createElement("div");
+        row.className = "meter";
+        row.innerHTML = `<span>${name}</span><div class="bar"><span style="width:${p}%"></span></div><strong>${p}%</strong>`;
+        host.appendChild(row);
+      });
+    }
+
+    function renderRuntimeHealth(runtime) {
+      const health = runtime.runtime_ready ? 0.85 : 0.25;
+      const cpu = typeof runtime.cpu_load === "number" ? runtime.cpu_load : null;
+      const memory = typeof runtime.memory_usage === "number" ? runtime.memory_usage : null;
+      setText("m-runtime-health-state", runtime.runtime_ready ? "Healthy" : "Starting");
+      setText("m-runtime-health-score", Math.round(health * 100) + "%");
+      setText("m-cpu-load", cpu !== null ? Math.round(cpu * 100) + "%" : "N/A");
+      setText("m-memory-usage", memory !== null ? (typeof memory === "number" && memory <= 1 ? Math.round(memory * 100) + "%" : memory + " MB") : "N/A");
+      const runtimeData = {
+        uptime: runtime.uptime || 0,
+        "runtime-ready": health * 100
+      };
+      if (cpu !== null) runtimeData["cpu-load"] = cpu * 100;
+      if (memory !== null) runtimeData["memory"] = typeof memory === "number" && memory <= 1 ? memory * 100 : 0;
+      renderMeters("runtime-health-meter", runtimeData);
+    }
+
+    function renderAccessLog(entries) {
+      const host = document.getElementById("access-log");
+      const items = (entries || []).slice(-20).reverse();
+      if (!items.length) {
+        host.textContent = "No activity yet.";
+        return;
+      }
+      host.innerHTML = items.map((item) => {
+        const details = JSON.stringify(item.details || {});
+        return `<div class="timeline-item">${item.channel} → ${item.action}<small>${item.time}</small><small>${details}</small></div>`;
+      }).join("");
+    }
+
+    function updateMetrics(data) {
+      const selfModel = data.self_model || {};
+      const cognition = data.cognition_profile || {};
+      const emotions = (data.emotions || {}).emotions || {};
+      const traits = (data.emotions || {}).personality_traits || {};
+      const body = data.body_state || {};
+      const comparison = data.comparison_estimate || {};
+      const runtime = data.runtime_health || {};
+      setText("m-iq", Number(selfModel.iq_proxy || 0).toFixed(1));
+      setText("m-confidence", pct(cognition.confidence));
+      setText("m-curiosity", pct(cognition.curiosity));
+      setText("m-planning", pct(cognition.planning));
+      setText("m-knowledge-thirst", pct(selfModel.knowledge_thirst));
+      setText("m-learning-efficiency", pct(selfModel.learning_efficiency));
+      setText("m-learning-velocity", pct(selfModel.learning_velocity));
+      setText("m-runtime", runtime.runtime_ready ? "Ready" : "Waiting");
+      setText("m-profile", String(runtime.active_profile || data.agent_profile || "--").toUpperCase());
+      setText("m-short-memory", String(runtime.short_term_memories ?? 0));
+      setText("m-long-memory", String(runtime.long_term_memories ?? 0));
+      setText("m-uptime", String(data.cycles ?? 0) + " cycles");
+      const accessLog = data.access_log || [];
+      setText("m-last-activity", accessLog.length ? accessLog[accessLog.length - 1].time : "--");
+      setText("m-human-like", pct(comparison.human_like_percent));
+      setText("m-super-ai", pct(comparison.super_ai_percent));
+      setText("m-coding-overall", pct(selfModel.coding_mastery_overall));
+      setText("m-coding-top", ((selfModel.top_coding_languages || []).slice(0, 3)).join(", ") || "--");
+      renderRuntimeHealth(runtime);
+      renderMeters("emotion-meters", emotions);
+      renderMeters("trait-meters", traits);
+      renderMeters("need-meters", body);
+      renderMeters("comparison-meters", {
+        human_like: Number(comparison.human_like_percent || 0),
+        super_ai: Number(comparison.super_ai_percent || 0)
+      });
+      renderMeters("coding-meters", selfModel.coding_mastery || {});
+      setText("startup-commands", (data.startup_commands || []).join("\n") || "Open_LAI.cmd");
+      setText("memory-recognition", JSON.stringify(data.memory_recognition || {}, null, 2));
+      setText("environment-json", JSON.stringify(data.perceived_environment || {}, null, 2));
+    }
+
+    function drawCity2D(snapshot) {
+      const canvas = document.getElementById("city-viewer");
+      const ctx = canvas.getContext("2d");
+      const env = snapshot?.perceived_environment || {};
+      const districts = env.districts || [];
+      const buildings = env.buildings || [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#f8f7f4";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#1f2a34";
+      ctx.font = "700 18px Inter, sans-serif";
+      ctx.fillText("City Observational View", 24, 42);
+      ctx.font = "500 13px Inter, sans-serif";
+      ctx.fillStyle = "#6a7582";
+      ctx.fillText("Environment: " + (env.environment || "generic"), 24, 66);
+      const layout = {
+        old_town: { x: 50, y: 100, w: 170, h: 130 },
+        market_square: { x: 240, y: 90, w: 170, h: 130 },
+        riverside: { x: 50, y: 250, w: 170, h: 120 },
+        north_academy: { x: 240, y: 250, w: 170, h: 120 },
+        industrial_yard: { x: 430, y: 90, w: 150, h: 120 },
+        garden_park: { x: 430, y: 250, w: 150, h: 120 },
+        harbor_edge: { x: 260, y: 390, w: 160, h: 70 },
+        night_row: { x: 50, y: 390, w: 170, h: 70 },
+        financial_district: { x: 450, y: 390, w: 130, h: 70 }
+      };
+      districts.forEach((district) => {
+        const shape = layout[district.name] || { x: 60, y: 120, w: 140, h: 90 };
+        ctx.fillStyle = "#c0c0c0";
+        ctx.fillRect(shape.x, shape.y, shape.w, shape.h);
+        ctx.strokeStyle = "#1f2a34";
+        ctx.strokeRect(shape.x, shape.y, shape.w, shape.h);
+        ctx.fillStyle = "#1f2a34";
+        ctx.font = "600 12px Inter, sans-serif";
+        ctx.fillText(district.name.replace(/_/g, " "), shape.x + 8, shape.y + 18);
+      });
+      buildings.forEach((building) => {
+        const districtShape = layout[building.district] || { x: 60, y: 120, w: 140, h: 90 };
+        const x = districtShape.x + ((building.name.length * 7) % (districtShape.w - 30)) + 10;
+        const y = districtShape.y + (((building.floors || 1) * 8) % (districtShape.h - 30)) + 20;
+        ctx.fillStyle = "rgba(31, 42, 52, 0.9)";
+        ctx.fillRect(x, y, 24, Math.min(50, (building.floors || 1) * 8));
+        ctx.fillStyle = "#fff";
+        ctx.font = "500 10px Inter, sans-serif";
+        ctx.fillText(building.name.slice(0, 4), x + 4, y + 15);
+      });
+      ctx.fillStyle = "#155e63";
+      ctx.font = "600 13px Inter, sans-serif";
+      ctx.fillText("" + buildings.length + " buildings · " + districts.length + " districts", 24, canvas.height - 24);
+      setText("viewer-zone", "Zone: " + (env.current_zone || "city") + " [City View]");
+      setText("studio-description", "A clean, stable dashboard view of the current environment.");
+    }
+
+    function drawSelfView(snapshot) {
+      const canvas = document.getElementById("city-viewer");
+      const ctx = canvas.getContext("2d");
+      const selfPose = (snapshot?.creative_zone?.modes || {}).self || {};
+      const expression = String(selfPose.expression || "calm");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#f6f1e4";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(canvas.width / 2, 70);
+      ctx.strokeStyle = "#1f2a34";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 70, 55, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, 126);
+      ctx.lineTo(0, 270);
+      ctx.moveTo(-70, 170);
+      ctx.lineTo(70, 170);
+      ctx.moveTo(0, 270);
+      ctx.lineTo(-48, 360);
+      ctx.moveTo(0, 270);
+      ctx.lineTo(48, 360);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-20, 58, 4, 0, Math.PI * 2);
+      ctx.arc(20, 58, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#1f2a34";
+      ctx.fill();
+      ctx.beginPath();
+      if (["joy", "hope", "calm"].includes(expression)) {
+        ctx.arc(0, 84, 20, 0.15 * Math.PI, 0.85 * Math.PI, false);
+      } else if (["fear", "sadness", "hurt"].includes(expression)) {
+        ctx.arc(0, 98, 18, 1.15 * Math.PI, 1.85 * Math.PI, false);
+      } else {
+        ctx.moveTo(-18, 88);
+        ctx.lineTo(18, 88);
+      }
+      ctx.stroke();
+      ctx.restore();
+      setText("viewer-zone", "Mode: LAI Self View");
+      setText("studio-description", selfPose.summary || "A human-like representation of LAI's current mood.");
+    }
+
+    function renderStudio(snapshot) {
+      const scene = document.getElementById("scene-select").value;
+      if (scene === "self") {
+        drawSelfView(snapshot);
+      } else {
+        drawCity2D(snapshot);
+      }
+    }
+
+    async function refreshState() {
+      const profile = document.getElementById("profile").value;
+      setBootStatus("Waiting for local runtime...");
+      setBootStep("runtime");
+      try {
+        const res = await fetch(stateBase + "?profile=" + encodeURIComponent(profile));
+        if (!res.ok) throw new Error("State fetch failed: " + res.status);
+        const data = await res.json();
+        currentSnapshot = data;
+        setBootStatus("Runtime is ready. Connecting the board...");
+        setBootStep("ui");
+        document.getElementById("loading-overlay").style.display = "none";
+        var statusText = "Connected: " + (data.agent_name || "").toUpperCase() + " | profile " + (data.agent_profile || profile).toUpperCase() + " | cycles " + (data.cycles != null ? data.cycles : 0);
+        setText("status", statusText);
+        updateMetrics(data);
+        renderAccessLog(data.access_log || []);
+        setText("seen-view", JSON.stringify(data.seen_view || {}, null, 2));
+        renderStudio(data);
+        isConnected = true;
+        document.getElementById("offline-panel").style.display = "none";
+        updateStatusIndicator(true);
+        setBootStep("connected");
+        scheduleRefresh(5000);
+      } catch (error) {
+        isConnected = false;
+        updateStatusIndicator(false);
+        setText("status", "Runtime not reachable at 127.0.0.1:8765");
+        setBootStatus("The AI core is still booting. Waiting for the ready signal...");
+        setText("loading-status", "Use Open_LAI_Electron.cmd to start the desktop app, or wait while the runtime starts. The board will connect automatically when ready.");
+        document.getElementById("loading-overlay").style.display = "flex";
+        document.getElementById("offline-panel").style.display = "block";
+        setBootStep("state");
+        scheduleRefresh(5000);
+      }
+    }
+
+    function scheduleRefresh(delay) {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      if (!isConnected) {
+        retryCountdown = Math.max(1, Math.round(delay / 1000));
+        startRetryCountdown();
+      } else {
+        stopRetryCountdown();
+      }
+      refreshTimer = window.setTimeout(refreshState, delay);
+    }
+
+    function startRetryCountdown() {
+      const countdownLabel = document.getElementById("retry-countdown");
+      if (!countdownLabel) return;
+      countdownLabel.textContent = String(retryCountdown);
+      if (countdownTimer) window.clearInterval(countdownTimer);
+      countdownTimer = window.setInterval(() => {
+        retryCountdown -= 1;
+        if (retryCountdown <= 0) {
+          retryCountdown = 0;
+          countdownLabel.textContent = String(retryCountdown);
+          stopRetryCountdown();
+          return;
+        }
+        countdownLabel.textContent = String(retryCountdown);
+      }, 1000);
+    }
+
+    function stopRetryCountdown() {
+      if (countdownTimer) {
+        window.clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      retryCountdown = 0;
+      const countdownLabel = document.getElementById("retry-countdown");
+      if (countdownLabel) countdownLabel.textContent = "0";
+    }
+
+    async function sendChat() {
+      const message = document.getElementById("chat-input").value.trim();
+      const useInternet = document.getElementById("use-internet").checked;
+      if (!message) {
+        addChatMessage("system", "Write something first.");
+        return;
+      }
+      addChatMessage("user", message);
+      document.getElementById("chat-input").value = "";
+      addChatMessage("system", "Thinking through the active runtime...");
+      try {
+        const res = await fetch(chatUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, internet: useInternet })
+        });
+        if (!res.ok) throw new Error("Chat failed: " + res.status);
+        const data = await res.json();
+        addChatMessage("assistant", data.message || "No response.");
+      } catch (error) {
+        addChatMessage("system", "Chat failed. The runtime may have disconnected or hung.");
+      }
+      refreshState();
+    }
+
+    function setupViewer() {
+      const canvas = document.getElementById("city-viewer");
+      canvas.addEventListener("mousedown", (event) => {
+        viewer.drag = true;
+        viewer.lastX = event.clientX;
+        viewer.lastY = event.clientY;
+      });
+      window.addEventListener("mouseup", () => { viewer.drag = false; });
+      window.addEventListener("mousemove", (event) => {
+        if (!viewer.drag) return;
+        viewer.panX += event.clientX - viewer.lastX;
+        viewer.panY += event.clientY - viewer.lastY;
+        viewer.lastX = event.clientX;
+        viewer.lastY = event.clientY;
+        if (currentSnapshot) renderStudio(currentSnapshot);
+      });
+      canvas.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        const next = viewer.zoom + (event.deltaY < 0 ? 0.08 : -0.08);
+        viewer.zoom = Math.max(0.55, Math.min(1.9, next));
+        if (currentSnapshot) renderStudio(currentSnapshot);
+      });
+    }
+
+    document.getElementById("refresh").addEventListener("click", refreshState);
+    document.getElementById("retry-connection").addEventListener("click", refreshState);
+    document.getElementById("retry-offline").addEventListener("click", refreshState);
+    document.getElementById("send-chat").addEventListener("click", sendChat);
+    document.getElementById("profile").addEventListener("change", refreshState);
+    document.getElementById("scene-select").addEventListener("change", function() { if (currentSnapshot) renderStudio(currentSnapshot); });
+    document.getElementById("open-dashboard").addEventListener("click", function() { window.open(dashboardUrl, "_blank"); });
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Enter" && !event.shiftKey && document.activeElement === document.getElementById("chat-input")) {
+        event.preventDefault();
+        sendChat();
+      }
+    });
+    setupViewer();
+    refreshState();
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "phase": 11,
+  "phase_name": "Bounded Shell Execution Manager",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/shell_runner.py",
+  "guarantees": [
+    "LAI can execute Python and PowerShell scripts from within the workspace.",
+    "Execution captures stdout, stderr, return code, and timeout state.",
+    "Inline PowerShell commands pass through a basic safety denylist."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "phase": 23,
+  "phase_name": "Controlled Internet Ingestion",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/trusted_ingestion.py",
+  "guarantees": [
+    "LAI can ingest and cache text content only from trusted domains.",
+    "Untrusted URLs are blocked by a strict allowlist check.",
+    "Ingested artifacts are stored with metadata for later planning and updates."
+  ]
+}

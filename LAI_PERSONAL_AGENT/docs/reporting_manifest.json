@@ -1,0 +1,14 @@
+{
+  "phase": 3,
+  "phase_name": "Structured Logging And Reporting",
+  "agent_name": "LAI",
+  "artifacts": {
+    "event_history": "LAI_PERSONAL_AGENT/logs/run_history.jsonl",
+    "latest_report": "LAI_PERSONAL_AGENT/reports/latest_report.json"
+  },
+  "guarantees": [
+    "Personal-agent runs can emit structured JSONL events.",
+    "Each run can be finalized into a machine-readable report.",
+    "Later phases can reuse the same reporting layer for automation, memory, and retries."
+  ]
+}

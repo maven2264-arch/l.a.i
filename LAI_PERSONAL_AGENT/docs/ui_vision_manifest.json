@@ -1,0 +1,11 @@
+{
+  "phase": 17,
+  "phase_name": "Vision Assisted UI Targeting",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/ui_vision.py",
+  "guarantees": [
+    "LAI can rank UI target candidates from screenshot metadata and a target description.",
+    "Candidate ranking uses semantic similarity and a simple position heuristic.",
+    "Vision analyses can be persisted as structured artifacts for later automation steps."
+  ]
+}

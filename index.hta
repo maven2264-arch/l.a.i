@@ -1,0 +1,46 @@
+<html>
+<head>
+  <title>LAI Desktop Entry</title>
+  <hta:application
+    applicationname="LAI Desktop Entry"
+    border="thick"
+    caption="yes"
+    maximizebutton="yes"
+    minimizebutton="yes"
+    sysmenu="yes"
+    scroll="no"
+    singleinstance="yes"
+  />
+  <script language="javascript">
+    function startLaiDesktop() {
+      try {
+        var shell = new ActiveXObject("WScript.Shell");
+        var path = location.pathname.replace(/\//g, "\\");
+        if (path.charAt(0) === "\\") {
+          path = path.substring(1);
+        }
+        var root = path.substring(0, path.lastIndexOf("\\"));
+        shell.Run('cmd /c "' + root + '\\Open_LAI.cmd"', 0, false);
+        document.getElementById("status").innerText =
+          "Starting LAI runtime and opening the board. If this is the first launch, wait a few seconds.";
+        document.getElementById("board").src = "index.html";
+      } catch (error) {
+        document.getElementById("status").innerText =
+          "Desktop auto-start failed in this environment. Open Open_LAI.cmd manually once.";
+      }
+    }
+    window.onload = startLaiDesktop;
+  </script>
+</head>
+<body style="margin:0;background:#f5f1e7;font-family:Segoe UI,Arial,sans-serif;color:#1f2a34;">
+  <div style="padding:14px 18px;border-bottom:1px solid #d9cfbc;background:#fffdf7;">
+    <h2 style="margin:0 0 6px 0;color:#1f2a34;">LAI Desktop Entry</h2>
+    <div id="status" style="color:#67727d;">Preparing desktop runtime...</div>
+  </div>
+  <iframe
+    id="board"
+    src="index.html"
+    style="width:100%;height:calc(100vh - 76px);border:0;background:#ece8de;"
+  ></iframe>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "agent_name": "LAI",
+  "dashboard_url": "http://127.0.0.1:8765/dashboard",
+  "snapshot_url": "http://127.0.0.1:8765/",
+  "default_browser": "chrome",
+  "supported_apps": [
+    "chrome",
+    "edge",
+    "vscode",
+    "word",
+    "excel",
+    "powerpoint",
+    "outlook",
+    "teams"
+  ],
+  "layout": {
+    "config": "config",
+    "memory": "memory",
+    "logs": "logs",
+    "reports": "reports",
+    "scripts": "scripts",
+    "tasks": "tasks",
+    "screenshots": "screenshots",
+    "modules": "modules"
+  }
+}

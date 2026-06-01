@@ -1,0 +1,15 @@
+{
+  "phase": 4,
+  "phase_name": "Three Tier Personal Memory",
+  "agent_name": "LAI",
+  "files": {
+    "short_term": "LAI_PERSONAL_AGENT/memory/memory_short.json",
+    "long_term": "LAI_PERSONAL_AGENT/memory/memory_long.json",
+    "forever": "LAI_PERSONAL_AGENT/memory/memory_forever.json"
+  },
+  "purposes": {
+    "short_term": "Current session goal, active steps, and recent events.",
+    "long_term": "Project knowledge, reusable snippets, and learned behaviors.",
+    "forever": "Persistent task history, decision log, and recorded improvements."
+  }
+}

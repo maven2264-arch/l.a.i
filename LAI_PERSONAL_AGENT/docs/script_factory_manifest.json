@@ -1,0 +1,11 @@
+{
+  "phase": 10,
+  "phase_name": "Windows Script Generation",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/script_factory.py",
+  "guarantees": [
+    "LAI can generate commented Python task scripts.",
+    "LAI can generate commented PowerShell task scripts.",
+    "Generated scripts can be persisted into the personal-agent scripts workspace."
+  ]
+}

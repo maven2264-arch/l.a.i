@@ -1,0 +1,11 @@
+{
+  "phase": 15,
+  "phase_name": "Project Scaffolding Layer",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/project_scaffolder.py",
+  "guarantees": [
+    "LAI can create starter Python project shells inside the personal-agent workspace.",
+    "Scaffolding emits package files, tests, docs, and helper scripts.",
+    "Later execution phases can reuse these generated projects and helper files directly."
+  ]
+}

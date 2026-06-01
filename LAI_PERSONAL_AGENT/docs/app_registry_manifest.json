@@ -1,0 +1,11 @@
+{
+  "phase": 12,
+  "phase_name": "Application Availability Checks",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/app_registry.py",
+  "guarantees": [
+    "LAI can check whether supported Windows applications appear to be installed.",
+    "Availability checks return structured app status and detected path data.",
+    "Later browser and UI automation phases can verify app availability before execution."
+  ]
+}

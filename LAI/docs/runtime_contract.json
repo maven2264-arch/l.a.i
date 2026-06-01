@@ -1,0 +1,61 @@
+{
+  "phase": 1,
+  "phase_name": "Runtime Contract And Browser Entry",
+  "agent_name": "LAI",
+  "runtime_identity": {
+    "classification": "persistent autonomous intelligence runtime",
+    "not_chat_assistant": true,
+    "not_game_ai": true,
+    "primary_mode": "goal-directed autonomous operation with human-facing monitoring"
+  },
+  "entrypoints": {
+    "python_runtime": "LAI/main.py",
+    "browser_entry": "index.html",
+    "local_dashboard": "http://127.0.0.1:8765/dashboard",
+    "snapshot_endpoint": "http://127.0.0.1:8765/"
+  },
+  "current_project_layout": {
+    "core_runtime": [
+      "LAI/core",
+      "LAI/config",
+      "LAI/server"
+    ],
+    "mind_and_memory": [
+      "LAI/memory",
+      "LAI/personality",
+      "LAI/emotion",
+      "LAI/autonomy",
+      "LAI/cognition"
+    ],
+    "world_and_action": [
+      "LAI/environment",
+      "LAI/games",
+      "LAI/perception",
+      "LAI/decision",
+      "LAI/planning",
+      "LAI/social"
+    ],
+    "verification": [
+      "LAI/tests"
+    ]
+  },
+  "phase_boundaries": {
+    "completed_in_phase_1": [
+      "runtime contract",
+      "browser entry flow",
+      "folder layout definition"
+    ],
+    "deferred_to_later_phases": [
+      "personal automation project shell",
+      "task planner",
+      "ui automation",
+      "memory tier migration",
+      "windows application control"
+    ]
+  },
+  "launch_flow": [
+    "open index.html in a browser",
+    "start the runtime with python -m LAI.main",
+    "use the dashboard link to inspect live state"
+  ]
+}

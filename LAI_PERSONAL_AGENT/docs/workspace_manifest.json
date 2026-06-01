@@ -1,0 +1,21 @@
+{
+  "phase": 2,
+  "phase_name": "Personal Agent Project Shell",
+  "agent_name": "LAI",
+  "workspace_root": "LAI_PERSONAL_AGENT",
+  "purpose": "Dedicated workspace shell for later personal automation, memory tiers, scripts, tasks, and reports.",
+  "directories": [
+    "config",
+    "memory",
+    "logs",
+    "reports",
+    "scripts",
+    "tasks",
+    "screenshots",
+    "modules"
+  ],
+  "notes": [
+    "This phase creates structure only and does not migrate the main LAI runtime.",
+    "Later phases will attach planners, memory tiers, automation modules, and reporting into this shell."
+  ]
+}

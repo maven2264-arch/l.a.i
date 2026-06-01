@@ -1,0 +1,11 @@
+{
+  "phase": 5,
+  "phase_name": "Step Memory Update Hooks",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/execution_state.py",
+  "guarantees": [
+    "A started goal is written into reporting and memory.",
+    "Each recorded step updates reporting, short-term memory, long-term memory, and forever memory.",
+    "Finalization writes a stable report and durable goal outcome."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "phase": 25,
+  "agent_name": "LAI",
+  "title": "Final Validation and Completion",
+  "description": "Runs final artifact validation and emits a completion report proving the phased build is complete.",
+  "guarantees": [
+    "Validates required manifests from prior phases",
+    "Validates persistent memory files",
+    "Generates docs/phase25_completion_report.json",
+    "Marks all_phases_completed when checks pass"
+  ]
+}

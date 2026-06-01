@@ -1,0 +1,11 @@
+{
+  "phase": 16,
+  "phase_name": "UI Automation Layer",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/ui_automation.py",
+  "guarantees": [
+    "LAI can build structured UI workflows with focus, wait, click, type, and screenshot steps.",
+    "UI workflows are stored as machine-readable action objects.",
+    "Screenshot captures create reusable metadata artifacts inside the personal-agent workspace."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "phase": 14,
+  "phase_name": "VS Code Workspace Layer",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/vscode_workspace.py",
+  "guarantees": [
+    "LAI can create VS Code workspace artifacts for a project shell.",
+    "Workspace creation emits a .code-workspace file and editor settings.",
+    "Later automation phases can consume the launch plan directly."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "phase": 6,
+  "phase_name": "Semantic Embeddings And Robust Intent Layer",
+  "agent_name": "LAI",
+  "module": "LAI_PERSONAL_AGENT/semantic_intelligence.py",
+  "guarantees": [
+    "LAI has a personal-agent semantic embedding layer beyond the core state encoder.",
+    "Goal and step text can be normalized through shorthand expansion and fuzzy matching.",
+    "Intent strings can be embedded, compared, and ranked by semantic overlap."
+  ]
+}
