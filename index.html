@@ -63,6 +63,13 @@
     .metric .label { color: var(--muted); font-size: 0.82rem; letter-spacing: 0.02em; text-transform: uppercase; }
     .metric .value { font: 700 1.24rem "Inter", "Segoe UI", sans-serif; margin-top: 0; }
     .controls, .chat-controls, .studio-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .auth-panel { display: grid; gap: 12px; margin-top: 10px; }
+    .auth-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .auth-button { flex: 1 1 180px; min-width: 150px; font-weight: 700; }
+    .auth-button.google { background: #4285f4; color: white; }
+    .auth-button.microsoft { background: #2f2f2f; color: white; }
+    .auth-status { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .auth-status span { color: var(--ink); font-weight: 600; }
     .controls > * { min-width: 0; }
     label { font-size: 0.95rem; }
     select, textarea, button, input {
@@ -280,6 +287,16 @@
             <button id="retry-connection" class="secondary">Retry Runtime</button>
             <button class="secondary" id="open-dashboard">Open Dashboard</button>
           </div>
+          <div class="auth-panel">
+            <div class="auth-group" id="auth-signin-group">
+              <button id="google-signin" class="auth-button google">Sign in with Google</button>
+              <button id="microsoft-signin" class="auth-button microsoft">Sign in with Microsoft</button>
+            </div>
+            <div class="auth-status" id="auth-status" style="display:none;">
+              <span id="signed-in-text"></span>
+              <button id="sign-out" class="secondary">Sign out</button>
+            </div>
+          </div>
           <div class="quick-actions">
             <button id="launch-runtime">Launch Runtime</button>
             <button id="open-logs" class="secondary">View Runtime Logs</button>
@@ -458,6 +475,48 @@
     let countdownTimer = null;
     let retryCountdown = 10;
     let isConnected = false;
+    let authState = null;
+
+    function isLocalRuntimeAllowed() {
+      return window.location.protocol === "file:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    }
+
+    function getRuntimeUnavailableText() {
+      if (isLocalRuntimeAllowed()) {
+        return "The runtime is not reachable at 127.0.0.1:8765. Start it locally and refresh the page.";
+      }
+      return "This dashboard cannot connect to your local runtime from GitHub or another remote website. Clone the repo and open the UI locally.";
+    }
+
+    function renderAuthUI() {
+      const authStatus = document.getElementById("auth-status");
+      const signInGroup = document.getElementById("auth-signin-group");
+      const signedInText = document.getElementById("signed-in-text");
+      if (!authStatus || !signInGroup || !signedInText) return;
+      if (authState) {
+        signInGroup.style.display = "none";
+        authStatus.style.display = "flex";
+        signedInText.innerHTML = `Signed in with <strong>${authState.provider}</strong> as <strong>${authState.user}</strong>`;
+      } else {
+        signInGroup.style.display = "flex";
+        authStatus.style.display = "none";
+      }
+    }
+
+    function signIn(provider) {
+      authState = {
+        provider,
+        user: provider === "Google" ? "google.user@example.com" : "microsoft.user@example.com"
+      };
+      renderAuthUI();
+      addChatMessage("system", `Signed in with ${provider}.`);
+    }
+
+    function signOut() {
+      authState = null;
+      renderAuthUI();
+      addChatMessage("system", "Signed out.");
+    }
 
     function pct(v) {
       const n = Number(v);
@@ -770,7 +829,8 @@
         updateStatusIndicator(false);
         setText("status", "Runtime not reachable at 127.0.0.1:8765");
         setBootStatus("The AI core is still booting. Waiting for the ready signal...");
-        setText("loading-status", "Use Open_LAI_Electron.cmd to start the desktop app, or wait while the runtime starts. The board will connect automatically when ready.");
+        setText("loading-status", getRuntimeUnavailableText() + (error?.message ? ` (${error.message})` : ""));
+        console.warn("LAI runtime check failed:", error);
         document.getElementById("loading-overlay").style.display = "flex";
         document.getElementById("offline-panel").style.display = "block";
         setBootStep("state");
@@ -887,6 +947,10 @@
     if (refreshVisualButton) refreshVisualButton.addEventListener("click", function() {
       if (currentSnapshot) { setMindVisualizerSnapshot(currentSnapshot); }
     });
+    document.getElementById("google-signin").addEventListener("click", () => signIn("Google"));
+    document.getElementById("microsoft-signin").addEventListener("click", () => signIn("Microsoft"));
+    document.getElementById("sign-out").addEventListener("click", signOut);
+    renderAuthUI();
     document.addEventListener("keydown", function(event) {
       if (event.key === "Enter" && !event.shiftKey && document.activeElement === document.getElementById("chat-input")) {
         event.preventDefault();
