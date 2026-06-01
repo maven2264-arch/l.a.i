@@ -25,36 +25,45 @@
         linear-gradient(180deg, #f5f1e7 0%, #ece8de 100%);
       font-family: "Inter", "Segoe UI", sans-serif;
     }
-    main { max-width: 1480px; margin: 0 auto; padding: 20px 20px 32px; }
+    main { max-width: 1480px; margin: 0 auto; padding: 24px 24px 40px; }
     .panel {
-      background: var(--surface);
-      border: 1px solid rgba(217, 207, 188, 0.95);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 18px 38px rgba(40, 44, 30, 0.08);
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(217, 207, 188, 0.85);
+      backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 28px 60px rgba(40, 44, 30, 0.10);
     }
-    .hero { margin-bottom: 18px; }
+    .panel-header { display: grid; gap: 8px; margin-bottom: 16px; }
+    .panel-header h2 { margin-bottom: 0; }
+    .hero { margin-bottom: 24px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 400px); gap: 20px; align-items: start; }
+    .hero-intro { display: grid; gap: 16px; }
+    .hero-intro p { max-width: 680px; line-height: 1.7; }
+    .quick-actions { display: grid; gap: 10px; }
+    .quick-actions button { width: 100%; }
     .offline-status {
       background: linear-gradient(135deg, #fff9ed 0%, #fef5e7 100%);
       border-color: rgba(184, 107, 43, 0.2);
       margin-bottom: 18px;
-      animation: fadeIn 0.5s ease-in-out;
+      animation: fadeIn 0.45s ease-in-out;
     }
     .layout { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 18px; }
     .stack { display: grid; gap: 18px; }
-    .row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
     .metric {
       background: #fff;
-      border: 1px solid rgba(217, 207, 188, 0.9);
-      border-radius: 16px;
-      padding: 14px;
-      min-height: 84px;
+      border: 1px solid rgba(217, 207, 188, 0.85);
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 96px;
       display: grid;
-      gap: 8px;
+      gap: 10px;
     }
-    .metric .label { color: var(--muted); font-size: 0.82rem; letter-spacing: 0.02em; }
-    .metric .value { font: 700 1.18rem "Inter", "Segoe UI", sans-serif; margin-top: 2px; }
+    .metric .label { color: var(--muted); font-size: 0.82rem; letter-spacing: 0.02em; text-transform: uppercase; }
+    .metric .value { font: 700 1.24rem "Inter", "Segoe UI", sans-serif; margin-top: 0; }
     .controls, .chat-controls, .studio-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .controls > * { min-width: 0; }
     label { font-size: 0.95rem; }
     select, textarea, button, input {
       border: 1px solid rgba(217, 207, 188, 0.95);
@@ -164,7 +173,48 @@
       margin-top: 12px;
     }
     .studio-grid { display: grid; gap: 16px; align-items: start; }
-    .studio-grid canvas { width: 100%; height: auto; min-height: 420px; border-radius: 18px; background: #f8f7f4; border: 1px solid rgba(217, 207, 188, 0.95); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
+    .mind-visualizer {
+      position: relative;
+      min-height: 320px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 20% 20%, rgba(31, 42, 52, 0.12), transparent 26%),
+                  radial-gradient(circle at 80% 25%, rgba(115, 179, 153, 0.16), transparent 18%),
+                  radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.1));
+      border: 1px solid rgba(217, 207, 188, 0.85);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 24px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.65);
+    }
+    .mind-visualizer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle farthest-side, rgba(255,255,255,0.18), transparent 70%);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .mind-node {
+      position: absolute;
+      border-radius: 50%;
+      padding: 16px 18px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(217, 207, 188, 0.85);
+      font: 700 0.92rem "Inter", "Segoe UI", sans-serif;
+      color: var(--ink);
+      text-align: center;
+      min-width: 120px;
+      max-width: 160px;
+      box-shadow: 0 14px 30px rgba(40,44,30,0.08);
+    }
+    .mind-node.center { width: 170px; height: 170px; display: grid; place-items: center; font-size: 1rem; letter-spacing: 0.02em; }
+    .mind-node.node-1 { top: 18%; left: 18%; }
+    .mind-node.node-2 { top: 16%; right: 16%; }
+    .mind-node.node-3 { bottom: 18%; left: 24%; }
+    .mind-node.node-4 { bottom: 18%; right: 22%; }
+    .mind-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .feature-pill { display: inline-flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 999px; background: rgba(31, 94, 99, 0.08); color: var(--accent); font: 700 0.83rem "Inter", "Segoe UI", sans-serif; border: 1px solid rgba(31, 94, 99, 0.12); }
     .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #eef5f4; border: 1px solid rgba(21, 86, 99, 0.12); font: 700 0.78rem "Inter", "Segoe UI", sans-serif; color: var(--accent); }
     .chat-bubble { padding: 16px; border-radius: 18px; background: #f8f4ed; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5); max-width: 100%; }
     .chat-bubble.user { background: #f3f6ff; align-self: flex-end; }
@@ -219,21 +269,43 @@ py -3 -m LAI.main --profile bai --always-on</div>
 
   <main>
     <section class="panel hero">
-      <h1>LAI Operations Board</h1>
-      <div id="lai-live-dashboard">Completed 20 / 25</div>
-      <p class="muted">A cleaner runtime board for status, chat, and environment view.</p>
-      <div class="controls">
-        <label for="profile"><strong>Mind:</strong></label>
-        <select id="profile">
-          <option value="lai">LAI</option>
-          <option value="bai">BAI</option>
-        </select>
-        <button id="refresh">Refresh</button>
-        <button id="retry-connection" class="secondary">Retry Runtime</button>
-        <button class="secondary" id="open-dashboard">Open Dashboard</button>
-        <span id="startup-badge" class="startup-badge waiting">Launch standby</span>
-        <span id="status-pill" class="status-pill waiting">Starting...</span>
-        <span id="status" class="muted">Booting...</span>
+      <div class="hero-grid">
+        <div class="hero-intro">
+          <div class="panel-header">
+            <h1>LAI Operations Board</h1>
+            <p class="muted">A production-grade runtime dashboard for real users. Clean controls, live status, and a smarter mind view for monitoring LAI’s state without toy visuals.</p>
+          </div>
+          <div class="controls">
+            <label for="profile"><strong>Mind:</strong></label>
+            <select id="profile">
+              <option value="lai">LAI</option>
+              <option value="bai">BAI</option>
+            </select>
+            <button id="refresh">Refresh</button>
+            <button id="retry-connection" class="secondary">Retry Runtime</button>
+            <button class="secondary" id="open-dashboard">Open Dashboard</button>
+          </div>
+          <div class="quick-actions">
+            <button id="launch-runtime">Launch Runtime</button>
+            <button id="open-logs" class="secondary">View Runtime Logs</button>
+            <button id="reconnect" class="secondary">Reconnect Session</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Launch Status</h2>
+            <p class="muted">At-a-glance indicators for readiness and runtime state.</p>
+          </div>
+          <div class="controls">
+            <span id="startup-badge" class="startup-badge waiting">Launch standby</span>
+            <span id="status-pill" class="status-pill waiting">Starting...</span>
+            <span id="status" class="muted">Booting...</span>
+          </div>
+          <div class="row" style="margin-top: 16px;">
+            <div class="metric"><div class="label">Runtime</div><div class="value" id="m-runtime-summary">--</div></div>
+            <div class="metric"><div class="label">Profile</div><div class="value" id="m-profile-summary">--</div></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -335,20 +407,33 @@ py -3 -m LAI.main --profile bai --always-on</div>
         </article>
 
         <article class="panel">
-          <h2>Scene Studio</h2>
+          <div class="panel-header">
+            <h2>AI Mind Visualizer</h2>
+            <p class="muted">A modern awareness map for LAI, showing active focus, intent, and attention rather than a 2D toy city.</p>
+          </div>
           <div class="studio-controls">
-            <label for="scene-select"><strong>Scene:</strong></label>
+            <label for="scene-select"><strong>Focus:</strong></label>
             <select id="scene-select">
-              <option value="city">City</option>
-              <option value="self">LAI Himself</option>
+              <option value="mind">Active Mind</option>
+              <option value="awareness">Awareness Map</option>
             </select>
+            <button class="secondary" id="refresh-visual">Refresh View</button>
           </div>
           <div class="split">
-            <p class="muted" id="studio-description">Observer mode. Pan with drag, zoom with wheel, and inspect the board without extra complexity.</p>
-            <div><span class="badge" id="viewer-zone">Zone: --</span></div>
+            <p class="muted" id="studio-description">Insight mode. This visualizer surfaces LAI’s main cognitive centers in a compact, useful layout.</p>
+            <div><span class="badge" id="viewer-zone">Focus: --</span></div>
           </div>
-          <div class="studio-grid">
-            <canvas id="city-viewer" width="900" height="420"></canvas>
+          <div class="mind-visualizer" id="mind-visualizer">
+            <div class="mind-node center">LAI</div>
+            <div class="mind-node node-1">Memory</div>
+            <div class="mind-node node-2">Planning</div>
+            <div class="mind-node node-3">Emotion</div>
+            <div class="mind-node node-4">Perception</div>
+          </div>
+          <div class="mind-facts">
+            <span class="feature-pill">Focus: Task execution</span>
+            <span class="feature-pill">Self-image: Strategic agent</span>
+            <span class="feature-pill">Status: Confident</span>
           </div>
         </article>
 
@@ -635,13 +720,32 @@ py -3 -m LAI.main --profile bai --always-on</div>
       setText("studio-description", selfPose.summary || "A human-like representation of LAI's current mood.");
     }
 
+    function setMindVisualizerSnapshot(snapshot) {
+      const host = document.getElementById("mind-visualizer");
+      const focusLabel = document.getElementById("viewer-zone");
+      if (!host) return;
+      const focus = document.getElementById("scene-select").value;
+      const attention = snapshot?.attention || {};
+      const center = host.querySelector(".mind-node.center");
+      const nodes = {
+        node1: host.querySelector(".mind-node.node-1"),
+        node2: host.querySelector(".mind-node.node-2"),
+        node3: host.querySelector(".mind-node.node-3"),
+        node4: host.querySelector(".mind-node.node-4")
+      };
+      if (center) center.textContent = String(snapshot?.agent_name || "LAI").toUpperCase();
+      if (nodes.node1) nodes.node1.textContent = `Memory · ${pct(attention.memory || attention.memory_focus || 0)}`;
+      if (nodes.node2) nodes.node2.textContent = `Planning · ${pct(attention.planning || attention.planning_focus || 0)}`;
+      if (nodes.node3) nodes.node3.textContent = `Emotion · ${pct(attention.emotion || attention.emotion_focus || 0)}`;
+      if (nodes.node4) nodes.node4.textContent = `Perception · ${pct(attention.perception || attention.perception_focus || 0)}`;
+      if (focusLabel) focusLabel.textContent = `Focus: ${focus === "awareness" ? "Awareness Map" : "Active Mind"}`;
+      setText("studio-description", focus === "awareness"
+        ? "Awareness mode highlights LAI’s sensing and intent."
+        : "Core mode shows the active cognitive centers driving LAI.");
+    }
+
     function renderStudio(snapshot) {
-      const scene = document.getElementById("scene-select").value;
-      if (scene === "self") {
-        drawSelfView(snapshot);
-      } else {
-        drawCity2D(snapshot);
-      }
+      setMindVisualizerSnapshot(snapshot);
     }
 
     async function refreshState() {
@@ -774,6 +878,21 @@ py -3 -m LAI.main --profile bai --always-on</div>
     document.getElementById("profile").addEventListener("change", refreshState);
     document.getElementById("scene-select").addEventListener("change", function() { if (currentSnapshot) renderStudio(currentSnapshot); });
     document.getElementById("open-dashboard").addEventListener("click", function() { window.open(dashboardUrl, "_blank"); });
+    const launchButton = document.getElementById("launch-runtime");
+    if (launchButton) launchButton.addEventListener("click", function() {
+      addChatMessage("system", "Refresh triggered. If the runtime is not running, use the local launcher script to start LAI.");
+      refreshState();
+    });
+    const logsButton = document.getElementById("open-logs");
+    if (logsButton) logsButton.addEventListener("click", function() {
+      addChatMessage("system", "To review runtime logs, open the local log file or check the runtime console.");
+    });
+    const reconnectButton = document.getElementById("reconnect");
+    if (reconnectButton) reconnectButton.addEventListener("click", refreshState);
+    const refreshVisualButton = document.getElementById("refresh-visual");
+    if (refreshVisualButton) refreshVisualButton.addEventListener("click", function() {
+      if (currentSnapshot) { setMindVisualizerSnapshot(currentSnapshot); }
+    });
     document.addEventListener("keydown", function(event) {
       if (event.key === "Enter" && !event.shiftKey && document.activeElement === document.getElementById("chat-input")) {
         event.preventDefault();
